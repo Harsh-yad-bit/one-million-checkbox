@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Million Checkboxes</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">✓</div>
+      <span>checkbox<span class="brand-muted">.world</span></span>
+    </div>
+
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      LIVE COLLABORATION
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        A SHARED INTERNET EXPERIMENT
+      </div>
+
+      <h1>One Million<br><span>Checkboxes.</span></h1>
+
+      <p class="hero-description">
+        One shared canvas. Everyone can participate.
+        Every click changes the same world.
+      </p>
+
+      <div class="hero-meta">
+        <div class="meta-item">
+          <span class="meta-dot"></span>
+          REAL-TIME SYNC
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">EVERY CLICK COUNTS</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="workspace-header">
+        <div>
+          <div class="workspace-title">The Canvas</div>
+          <div class="workspace-subtitle">
+            Click any square to change its state
+          </div>
+        </div>
+
+        <div class="workspace-badge">
+          <span class="status-dot"></span>
+          SHARED
+        </div>
+      </div>
+
+      <div class="canvas-area">
+        <div id="container"></div>
+      </div>
+
+      <div class="workspace-footer">
+        <div class="legend">
+          <span class="legend-box empty-box"></span>
+          <span>Available</span>
+          <span class="legend-box filled-box"></span>
+          <span>Selected</span>
+        </div>
+
+        <span class="footer-hint">YOUR CLICK IS EVERYONE'S CLICK.</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>BUILT FOR THE INTERNET.</span>
+      <span>ONE CLICK AT A TIME <span class="footer-heart">♥</span></span>
+    </footer>
+<div id="rate-limit-toast" class="toast">
+  <div class="toast-icon">!</div>
+  <div class="toast-content">
+    <strong>Slow down a little</strong>
+    <span id="toast-message">
+      Please wait before clicking again.
+    </span>
+  </div>
+  <div class="toast-countdown" id="toast-countdown">5s</div>
+</div>
+  </main>
+
+  <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+<script>
+  const socket=io()
+  const container=document.getElementById('container')
+  async function starting(){
+    
+  const response=await fetch(`/hello`)
+  const data=await response.json()
+data.forEach((e)=>{
+const checkbox=document.getElementById(`${e.index}`)
+checkbox.checked=e.checked
+})
+
+
+}
+starting()
+ const frag=document.createDocumentFragment()
+  socket.on("check:data:server",({index,checked})=>{
+     const a=document.getElementById(`${index}`)
+     a.checked=checked
+
+  })
+  for(let i=0;i<10000;i++){
+const e=document.createElement('input')
+e.id=i
+e.type='checkbox'
+e.addEventListener('click',(a)=>{
+// console.log(i,e.checked)
+socket.emit('check:data',{index:i,checked:e.checked})
+})
+frag.appendChild(e)
+  }
+
+  container.appendChild(frag)
+
+  
+// RATE LIMIT NOTIFICATION
+
+const toast = document.getElementById('rate-limit-toast')
+const toastMessage = document.getElementById('toast-message')
+const toastCountdown = document.getElementById('toast-countdown')
+
+let cooldownTimer = null
+let hideTimer = null
+
+socket.on('rate-limit:error', ({ message }) => {
+
+  // Show notification
+  toast.classList.add('show')
+
+  toastMessage.textContent =
+    message || 'Please wait 5 seconds before clicking again.'
+
+  // Stop previous countdown
+  clearInterval(cooldownTimer)
+  clearTimeout(hideTimer)
+
+  let remaining = 5
+
+  toastCountdown.textContent = `${remaining}s`
+
+
+  const checkboxes = container.querySelectorAll('input')
+
+  checkboxes.forEach((checkbox) => {
+    checkbox.disabled = true
+  })
+
+  cooldownTimer = setInterval(() => {
+    remaining--
+
+    toastCountdown.textContent = `${remaining}s`
+
+    if (remaining <= 0) {
+      clearInterval(cooldownTimer)
+
+   
+      checkboxes.forEach((checkbox) => {
+        checkbox.disabled = false
+      })
+
+      toast.classList.remove('show')
+    }
+
+  }, 1000)
+
+})
+
+</script>
+</body>
+</html>

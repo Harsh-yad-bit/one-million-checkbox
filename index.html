@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Page</title>
+<style>
+  #container{
+    width:100vh;
+
+    display: grid;
+    column-gap:5px;
+    row-gap: 5px;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr ;
+  }
+ #container input{
+    width:20px;
+    height: 20px;
+    background-color: aliceblue;
+    border: 2px black solid;
+  }
+
+</style>
+</head>
+
+<body>
+<div id="container"></div>
+<script src="https://cdn.socket.io/4.8.4/socket.io.min.js"></script>
+<script>
+
+  const socket=io()
+  socket.emit("a",1)
+  async function func(){
+const response = await fetch("http://localhost:9000/checkbox")
+const data = await response.json();
+  Object.entries(data.json).forEach(([index, checked]) => {
+    const input = document.getElementById(`box${index}`);
+
+    if (input) {
+      input.checked = checked;
+    }
+  });
+
+  console.log("data:", data);
+}
+  
+  func()
+
+const container = document.getElementById('container');
+
+const fragment = document.createDocumentFragment();
+// socket.on("server:initial-data", (numbers) => {
+//   numbers.forEach((number) => {
+//     document.querySelector(`.box${number}`).style.backgroundColor = "rgb(255,44,44)";
+//   });
+// });
+for (let i = 0; i < 100; i++) {
+  const input = document.createElement('input');
+input.type="checkbox"
+  input.id= `box${i}`;
+
+input.addEventListener("click",(e)=>{
+  socket.emit("user:data",{index:i,checked:input.checked})
+})
+  fragment.appendChild(input);
+}
+
+container.appendChild(fragment);
+
+socket.on("server:user:tick",({index,checked})=>{
+  const input=document.getElementById(`box${index}`)
+  input.checked=checked
+  
+})
+
+
+</script>
+  </script>
+</body>
+</html>
